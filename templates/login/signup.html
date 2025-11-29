@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href='{% static "bootstrap.css"%}'>
+    <title>CarShare</title>
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+        }
+        .bg {
+            background-image: url("{% static 'images/loginbg.jpg' %}");
+            height: 100%; 
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .card-container {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        #error-message {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid bg d-flex align-items-center justify-content-center">
+        <div class="col-md-6 mt-4">
+            <div class="card card-container">
+                <div class="card-body">
+                    <div id="error-message" class="alert alert-danger" role="alert">
+                        Please fill in all fields correctly.
+                    </div>
+                    <form>
+                        <!-- Username input -->
+                        <div class="form-outline mb-4">
+                            <label class="form-label" for="user_name">User Name</label>
+                            <input type="text" id="user_name" class="form-control" />
+                        </div>
+
+                        <!-- Email input -->
+                        <div class="form-outline mb-4">
+                            <label class="form-label" for="email">E mail ID</label>
+                            <input type="email" id="email" class="form-control" />
+                        </div>
+
+                        <!-- Password input -->
+                        <div class="form-outline mb-4">
+                            <label class="form-label" for="password">Password</label>
+                            <input type="password" id="password" class="form-control" />
+                        </div>
+
+                        <!-- Mobile Number input -->
+                        <div class="form-outline mb-4">
+                            <label class="form-label" for="mob_num">Mobile Number</label>
+                            <input type="text" id="mob_num" class="form-control" />
+                        </div>
+
+                        <!-- Submit button -->
+                        <div class="d-flex justify-content-center">
+                            <button  type="button" class="btn btn-primary btn-block mb-4" id="signupBtn">Sign Up</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script language="JavaScript" src='{% static "jquery.js" %}'></script>
+    <script type='text/javascript'>
+        console.log("script executed");
+        $(document).ready(function(){
+            console.log("jquery executed");
+            $("#signupBtn").on('click', function(){
+                console.log("inside signup button clicked");
+
+                // Clear previous error messages
+                $("#error-message").hide();
+
+                // Get input values
+                let userName = $("#user_name").val();
+                let email = $("#email").val();
+                let password = $("#password").val();
+                let mobileNum = $("#mob_num").val();
+                let valid = true;
+
+                // Check for empty fields
+                if (!userName || !email || !password || !mobileNum) {
+                    valid = false;
+                }
+
+                // Validate email format
+                if (email && !validateEmail(email)) {
+                    valid = false;
+                }
+
+                // Validate mobile number
+                if (mobileNum && (!/^\d{10}$/.test(mobileNum)) ) {
+                    valid = false;
+                }
+
+                // Show error message if validation fails
+                if (!valid) {
+                    $("#error-message").text("Please fill in all fields correctly.").show();
+                    return;
+                }
+
+                let jsonData = {
+                    'user_name': userName,
+                    'user_email': email,
+                    'user_pwd': password,
+                    'user_mobile_no': mobileNum,
+                };
+
+                $.ajax({
+                    type: "POST",
+                    url: "http://127.0.0.1:8000/carpooling/api/signup",
+                    data: JSON.stringify(jsonData),
+                    contentType: "application/json; charset=utf-8",
+                    success: function(){
+                        window.location.replace("http://127.0.0.1:8000/carpooling/view/login");
+                    }
+                });
+            });
+
+            // Function to validate email format
+            function validateEmail(email) {
+                var re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                return re.test(String(email).toLowerCase());
+            }
+        });
+    </script>
+</body>
+</html>

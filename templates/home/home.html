@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+    <link rel="stylesheet" href='{% static "bootstrap.css"%}'>
+    <link rel="stylesheet" href='{% static "index.css"%}'>
+    <script language="JavaScript" src='{% static "jquery.js" %}'></script>
+</head>
+<body>
+    
+    <div class="container-fluid">
+
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <a class="navbar-brand ml-4" href="/carpooling/view/home">&emsp;CarShare</a>
+            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+              <div class="navbar-nav">
+                <a class="nav-item nav-link active" href="/carpooling/view/home">Trips</a>                
+                <a class="nav-item nav-link" href="/carpooling/view/viewTrips">Trip Status</a>            
+                <a class="nav-item nav-link" href="/carpooling/view/addTrip">Pool!</a>
+                <a class="nav-item nav-link" href="/carpooling/view/myProfile">Pool! Details</a>
+                <a class="nav-item nav-link" href="/carpooling/view/updateProfile">Account</a>
+                <a class="nav-item nav-link" href="/carpooling/api/logout">Log Out</a>
+              </div>
+            </div>
+          </nav>
+        <div id="mainContainer"></div>
+        
+    </div>
+
+    <script type='text/javascript'>
+        console.log("script executed");
+        $(document).ready(function() {
+            $.ajax({
+                type: "POST",
+                url: "http://127.0.0.1:8000/carpooling/api/home",
+                success: function(data) {
+                    console.log("data received: ", data);
+                    homeScreenLister(data.data);
+                }
+            });
+        });
+
+        function homeScreenLister(receivedData) {
+            let mainContainer = document.getElementById("mainContainer");
+            $("#mainContainer").empty();
+            console.log("receivedData: ", receivedData);
+            for (let i = 0; i < receivedData.length; i++) {
+                let htmlObj = `
+                <div class="row d-flex justify-content-center">
+                <div class="col-lg-10 mt-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">${receivedData[i]['trip_from']} - ${receivedData[i]['trip_to']}</h5>
+                            <p class="card-text">
+                                <b>Trip Date and Time</b>: ${receivedData[i]['trip_date']} - ${receivedData[i]['trip_time'].split("T")[1]}
+                            </p>
+                            <p class="card-text">
+                                <b>Trip Spots Available</b>: ${receivedData[i]['trip_spots_available']}
+                            </p>
+                            <p class="card-text trip_charges">
+                                <b>Trip Price</b>: ${receivedData[i]['trip_charges_per_person']}
+                            </p>
+                            <button class="btn btn-outline-primary btn-sm bookTrip" id="book_trip_${receivedData[i]['trip_details_id']}" onclick="tripBooking(this, ${receivedData[i]['trip_spots_available']})">
+                                Book Trip
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                </div>`;
+                
+                var template = document.createElement('template');
+                htmlObj = htmlObj.trim();
+                template.innerHTML = htmlObj;
+
+                mainContainer.appendChild(template.content.firstChild);
+            }
+        }
+
+        function tripBooking(button, spotsAvailable) {
+            if (spotsAvailable <= 0) {
+                alert("Oops! Seats are full");
+                return;
+            }
+
+            let trip_charges = $(button).siblings(".trip_charges").text().split(":")[1].trim();
+            let trip_id = button.id.split("_")[2];
+
+            let jsonObj = {
+                'trip_charges_paid': trip_charges,
+                'trip_details_id': trip_id,
+                'trip_status': "Booked"
+            };
+
+            $.ajax({
+                type: "POST",
+                url: "http://127.0.0.1:8000/carpooling/api/bookTrip",
+                data: JSON.stringify(jsonObj),
+                contentType: "application/json; charset=utf-8",
+                success: function(data) {
+                    alert("Trip Booked successfully!"); // Display success message
+                    console.log(data);
+                    console.log("Request was successful");
+                    $.ajax({
+                        type: "POST",
+                        url: "http://127.0.0.1:8000/carpooling/api/home",
+                        success: function(data) {
+                            console.log("data received: ", data);
+                            homeScreenLister(data.data);
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

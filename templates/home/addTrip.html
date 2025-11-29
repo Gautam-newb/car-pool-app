@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Trip Page</title>
+    <link rel="stylesheet" href='{% static "bootstrap.css"%}'>
+    <link rel="stylesheet" href='{% static "index.css"%}'>
+    <script src='{% static "jquery.js" %}'></script>
+</head>
+<body>
+    <div class="container-fluid">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <a class="navbar-brand ml-4" href="/carpooling/view/home">&emsp;CarShare</a>
+            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+              <div class="navbar-nav">
+                <a class="nav-item nav-link" href="/carpooling/view/home">Trips</a>                
+                <a class="nav-item nav-link" href="/carpooling/view/viewTrips">Trip Status</a>            
+                <a class="nav-item nav-link active" href="/carpooling/view/addTrip">Pool!</a>
+                <a class="nav-item nav-link" href="/carpooling/view/myProfile">Pool! Details</a>
+                <a class="nav-item nav-link" href="/carpooling/view/updateProfile">Account</a>
+                <a class="nav-item nav-link" href="/carpooling/api/logout">Log Out</a>
+              </div>
+            </div>
+          </nav>
+
+        <div class="d-flex justify-content-center">
+            <form class="col-md-10 mt-2">
+                <h2>Add Trip</h2>
+                <div class="row">
+                    <div class="form-outline mb-4 col-md-6">
+                        <label class="form-label" for="trip_from">Trip From</label>
+                        <input type="text" id="trip_from" class="form-control" required />
+                    </div>
+                    <div class="form-outline mb-4 col-md-6">
+                        <label class="form-label" for="trip_to">Trip To</label>
+                        <input type="text" id="trip_to" class="form-control" required />
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="form-outline mb-4 col-md-6">
+                        <label class="form-label" for="trip_date">Trip Date</label>
+                        <input type="date" id="trip_date" class="form-control" required />
+                    </div>
+                    <div class="form-outline mb-4 col-md-6">
+                        <label class="form-label" for="trip_time">Trip Time</label>
+                        <input type="time" id="trip_time" class="form-control" required />
+                    </div>
+                </div>
+
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="trip_car_number">Trip Car Number</label>
+                    <input type="text" id="trip_car_number" class="form-control" required placeholder="e.g. 12 BH 3456 XX or KA 51 U 1321" />
+                </div>
+
+                <div class="row">
+                    <div class="form-outline mb-4 col-md-6">
+                        <label class="form-label" for="trip_total_spots">Trip Total Spots (1-6)</label>
+                        <input type="number" id="trip_total_spots" class="form-control" required min="1" max="6" />
+                    </div>
+
+                    <div class="form-outline mb-4 col-md-6">
+                        <label class="form-label" for="trip_charges_per_person">Trip Charges Per Person (in Rupees)</label>
+                        <input type="number" id="trip_charges_per_person" class="form-control" required min="1" />
+                    </div>
+                </div>
+
+                <div class="form-outline mb-4">
+                    <label class="form-label" for="trip_route_details">Trip Route Details</label>
+                    <input type="text" id="trip_route_details" class="form-control" required />
+                </div>
+
+                <button type="button" class="btn btn-primary btn-block mb-4" id="addTripBtn">Add Trip</button>
+            </form>
+        </div>
+    </div>
+        
+    <script>
+        $(document).ready(function(){
+            $("#addTripBtn").on('click', function(){
+                // Check for empty inputs
+                if (!$("#trip_from").val() || !$("#trip_to").val() || !$("#trip_date").val() ||
+                    !$("#trip_time").val() || !$("#trip_car_number").val() || 
+                    !$("#trip_total_spots").val() || !$("#trip_charges_per_person").val() || 
+                    !$("#trip_route_details").val()) {
+                    alert("Please fill in all fields.");
+                    return;
+                }
+
+                let tripDate = $("#trip_date").val();
+                let tripTime = $("#trip_time").val();
+                let tripDateTime = new Date(`${tripDate}T${tripTime}`);
+
+                // Check if the trip date and time is in the past
+                let currentDateTime = new Date();
+                if (tripDateTime < currentDateTime) {
+                    alert("Please select a future date and time.");
+                    return;
+                }
+
+                // Validate Trip Car Number
+                const carNumberPattern = /^(?:\d{2}\s?[A-Z]{2}\s?\d{4}\s?[A-Z]{2}|[A-Z]{2}\s?\d{2}\s?[A-Z]{2}\s?\d{4})$/i;
+                if (!carNumberPattern.test($("#trip_car_number").val().replace(/\s+/g, ''))) {
+                    alert("Please enter a valid Indian registration number (e.g., 12 BH 3456 XX or KA 51 U 1321).");
+                    return;
+                }
+
+                // Prepare data for submission
+                let jsonData = {
+                    'trip_from': $("#trip_from").val(),
+                    'trip_to': $("#trip_to").val(),
+                    'trip_date': tripDate,
+                    'trip_time': tripTime,
+                    'trip_car_number': $("#trip_car_number").val(),
+                    'trip_total_spots': $("#trip_total_spots").val(),
+                    'trip_charges_per_person': $("#trip_charges_per_person").val(),
+                    'trip_spots_available': $("#trip_total_spots").val(),
+                    'trip_route_details': $("#trip_route_details").val()
+                };
+
+                $.ajax({
+                    type: "POST",
+                    url: "http://127.0.0.1:8000/carpooling/api/addTrip",
+                    data: JSON.stringify(jsonData),
+                    contentType: "application/json; charset=utf-8",
+                    success: function() {
+                        alert("Trip added successfully!");
+                        location.href = "http://127.0.0.1:8000/carpooling/view/home"; // Redirect to home
+                    },
+                    error: function() {
+                        alert("An error occurred while adding the trip.");
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

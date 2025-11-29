@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href='{% static "bootstrap.css"%}'>
+    <title>CarShare</title>
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+        }
+        .bg {
+            /* The image used */
+            background-image: url("{% static 'images/loginbg.jpg' %}");
+            /* Full height */
+            height: 100%; 
+
+            /* Center and scale the image nicely */
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .card-container {
+            background: rgba(255, 255, 255, 0.8); /* White background with opacity */
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg d-flex align-items-center justify-content-center">
+        <div class="col-md-4 card-container">
+            <h1 class="text-center">CarShare</h1>
+            <div class="card">
+                <div class="card-body">
+                    <form>
+                        <div id="error-message" class="alert alert-danger d-none" role="alert">
+                            Please check your username and password.
+                        </div>
+                        <!-- Email input -->
+                        <div class="form-outline mb-4">
+                            <label class="form-label" for="form2Example1">Email ID</label>
+                            <input type="email" id="email" class="form-control" />
+                            <div class="invalid-feedback">
+                                Please enter a valid email address.
+                            </div>
+                        </div>
+                      
+                        <!-- Password input -->
+                        <div class="form-outline mb-4">
+                            <label class="form-label" for="form2Example2">Password</label>
+                            <input type="password" id="password" class="form-control" />
+                            <div class="invalid-feedback">
+                                Please enter your password.
+                            </div>
+                        </div>
+                          
+                        <!-- Submit button -->
+                        <div class="d-flex justify-content-center">
+                            <button type="button" class="btn btn-warning btn-block mb-4 text-center" id="loginBtn">Login</button>
+                        </div>
+                        
+                        <!-- Register buttons -->
+                        <div class="text-center">
+                          <p>Don't have an account? <a href="/carpooling/view/signup">Register</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script language="JavaScript" src='{% static "jquery.js" %}'></script>
+    <script type='text/javascript'>
+        console.log("script executed")
+        $(document).ready(function(){
+            console.log("jquery executed")
+
+            $("#loginBtn").on('click', function(){
+                console.log("inside login button clicked")
+
+                // Clear previous validation messages
+                $(".form-control").removeClass("is-invalid");
+                $("#error-message").addClass("d-none");
+
+                // Get form values
+                let email = $("#email").val();
+                let password = $("#password").val();
+                let valid = true;
+
+                // Check if email is empty or invalid
+                if (!email || !validateEmail(email)) {
+                    $("#email").addClass("is-invalid");
+                    valid = false;
+                }
+
+                // Check if password is empty
+                if (!password) {
+                    $("#password").addClass("is-invalid");
+                    valid = false;
+                }
+
+                // If form is valid, submit the form via AJAX
+                if (valid) {
+                    let jsonData = {
+                        'email': email,
+                        'password': password
+                    }
+                    $.ajax({
+                        type: "POST",
+                        url: "http://127.0.0.1:8000/carpooling/api/login",
+                        data: JSON.stringify(jsonData),
+                        contentType: "application/json; charset=utf-8",
+                        success:function(){
+                            window.location.replace("http://127.0.0.1:8000/carpooling/view/home");
+                        },
+                        error: function() {
+                            $("#error-message").removeClass("d-none");
+                        }
+                    })
+                } else {
+                    $("#error-message").removeClass("d-none");
+                }
+            });
+
+            // Function to validate email format
+            function validateEmail(email) {
+                var re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                return re.test(String(email).toLowerCase());
+            }
+        })
+    </script>
+</body>
+</html>
